@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060606" />
+    <title>BIOBUZZ Shot</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="description" content="FTC BIOBUZZ маусымының элементтерімен жасалған лақтыру ойыны" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BIOBUZZ Shot" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta property="og:title" content="BIOBUZZ Shot" />
+    <meta property="og:description" content="Допты HIVE-қа лақтыр да, FIRST Tech Challenge робототехника жарысымен таныс" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://blackpink-ftc.github.io/" />
+    <meta property="og:image" content="https://blackpink-ftc.github.io/icons/icon-512.png" />
+    <link rel="stylesheet" href="style.css?v=11" />
+  </head>
+  <body>
+    <main>
+      <h1 class="hidden-title">BIOBUZZ Shot</h1>
+      <div class="game" id="game">
+        <img class="lines lines-top" src="brand/lines-top.webp" alt="" />
+        <img class="lines lines-bottom" src="brand/lines-bottom.webp" alt="" />
+        <img class="field-number" id="field-number" src="brand/36434.webp" width="1024" height="184" alt="" />
+        <img class="team-name" id="team-name" src="brand/blackpink.webp" width="1056" height="168" alt="BLACKPINK #36434" />
+        <canvas id="field" tabindex="0" role="application"></canvas>
+
+        <div class="hud">
+          <div>
+            <p class="score" id="score">0</p>
+            <p class="small"><span data-text="Best"></span>: <span class="best">0</span></p>
+            <button type="button" class="about-button" id="about-start" data-text="What is FTC?"></button>
+          </div>
+          <div class="hud-right">
+            <div>
+              <p class="small" data-text="Until HIVE TIP"></p>
+              <div class="fill" id="fill" role="img"></div>
+            </div>
+            <div class="buttons">
+              <button type="button" class="icon-button" id="restart" data-label="Start over" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+                </svg>
+              </button>
+              <button type="button" class="icon-button" id="sound">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M11 5 6 9H3v6h3l5 4z" />
+                  <path class="sound-on" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />
+                  <path class="sound-off" d="m16 9 6 6m0-6-6 6" />
+                </svg>
+              </button>
+              <button type="button" class="icon-button" id="language" data-label="Change language"></button>
+              <button type="button" class="icon-button" id="fullscreen">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+                  <path class="leave" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5" />
+                </svg>
+              </button>
+              <button type="button" class="icon-button" id="install" data-label="Install" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12m-5-5 5 5 5-5M4 21h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="clock" id="clock" role="timer" hidden>
+          <p class="clock-time" id="clock-time"></p>
+          <p class="small" id="clock-label"></p>
+        </div>
+
+        <div class="start" id="start">
+          <p data-text="Pull back, aim and let go"></p>
+          <div class="switch" role="group" data-label="Mode">
+            <button type="button" data-mode="endless" data-text="Endless"></button>
+            <button type="button" data-mode="match" data-text="Match"></button>
+          </div>
+        </div>
+
+        <div class="over" id="over" role="status" hidden>
+          <img class="over-cat" id="over-cat" src="brand/cat.webp" width="400" height="412" alt="" />
+          <p class="over-title" id="over-title"></p>
+          <p class="over-score" id="over-score"></p>
+          <p class="small">
+            <span data-text="Tips"></span>: <span id="tips"></span> ·
+            <span data-text="Best"></span>: <span class="best"></span>
+          </p>
+          <dl class="result" id="result" hidden></dl>
+          <p class="fact" id="fact"></p>
+          <div class="over-actions">
+            <button type="button" class="again" id="again" data-text="Play again"></button>
+            <button type="button" class="again quiet" id="about-over" data-text="What is FTC?"></button>
+          </div>
+        </div>
+      </div>
+      <dialog class="about" id="about" aria-labelledby="about-title">
+        <h2 id="about-title" data-text="This game is real!"></h2>
+        <p data-text="BIOBUZZ is the 2026–27 season of FIRST Tech Challenge (FTC), a robotics competition. There a robot throws the balls, and your team builds it."></p>
+        <ul>
+          <li data-text="For ages 12 to 18, grades 7 to 12. Younger? Start with FIRST LEGO League."></li>
+          <li data-text="Up to 15 people in a team: some build, some code, some design and tell the story."></li>
+          <li data-text="No experience needed. You learn everything in the team."></li>
+          <li data-text="Teams from Kazakhstan go to the world championship in the USA."></li>
+        </ul>
+        <a class="again" href="https://www.instagram.com/blackpink_ftc/" target="_blank" rel="noopener" data-text="Ask our team on Instagram"></a>
+        <a class="again quiet" id="join" href="https://ustem.kz/kz/competitions/first-robotics" target="_blank" rel="noopener" data-text="How to join in Kazakhstan"></a>
+        <a class="again quiet" href="https://www.firstinspires.org/programs/ftc" target="_blank" rel="noopener" data-text="Official FTC site"></a>
+        <form method="dialog">
+          <button type="submit" class="again quiet" data-text="Back to the game"></button>
+        </form>
+        <p class="small" data-text="Made by fans of the season. This is not an official FIRST game."></p>
+      </dialog>
+    </main>
+
+    <script src="texts.js?v=11"></script>
+    <script src="game.js?v=11"></script>
+    <script src="art.js?v=11"></script>
+    <script src="main.js?v=11"></script>
+    <script src="install.js?v=11"></script>
+  </body>
+</html>

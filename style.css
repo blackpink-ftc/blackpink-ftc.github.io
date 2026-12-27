@@ -1,0 +1,587 @@
+/* The colours, the lettering and the pictures are those of the BLACKPINK
+   #36434 team, from its Figma file "BP projects". */
+@font-face {
+  font-family: Montserrat;
+  src: url("fonts/montserrat-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Montserrat;
+  src: url("fonts/montserrat-black-italic.woff") format("woff");
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --ground: #151519;
+  --field: #060606;
+  --panel: #2b2a35;
+  --pink: #e484b5;
+  --blush: #f4d5e5;
+  --hot: #ff2ebd;
+  --text: #ffffff;
+  --muted: #cbc3cc;
+  --line: rgb(228 132 181 / 0.28);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background: var(--ground);
+  color: var(--text);
+  font: 16px/1.6 Montserrat, "Segoe UI", system-ui, -apple-system, Roboto,
+    sans-serif;
+}
+
+button,
+h2,
+.again,
+dd,
+.score,
+.clock-time,
+.over-title,
+.over-score {
+  font-style: italic;
+  font-weight: 900;
+}
+
+p,
+h1,
+h2,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--blush);
+  outline-offset: 2px;
+}
+
+/* The game takes the whole screen. main.js sets --unit, --left and --top: the
+   size of a game unit and the corner of the field. */
+.game {
+  --unit: 1px;
+  --left: 0px;
+  --top: 0px;
+  position: fixed;
+  inset: 0;
+  container-type: size;
+  overflow: hidden;
+  background: var(--field);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The neon lines in two corners, as on the team flag. */
+.lines {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.lines-top {
+  top: 0;
+  left: 0;
+  width: min(62%, 60vh);
+}
+
+.lines-bottom {
+  right: 0;
+  bottom: 0;
+  width: min(80%, 75vh);
+}
+
+/* The team lettering, until the first throw. */
+.team-name {
+  position: absolute;
+  top: calc(var(--top) + 192 * var(--unit));
+  left: calc(var(--left) + 20 * var(--unit));
+  width: calc(288 * var(--unit));
+  height: auto;
+  pointer-events: none;
+}
+
+.hidden-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* The outlined number of the team jacket, faint enough to play over. */
+.field-number {
+  position: absolute;
+  top: calc(var(--top) + 256 * var(--unit));
+  left: calc(var(--left) + 24 * var(--unit));
+  width: calc(352 * var(--unit));
+  height: auto;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hud {
+  --pad: 16px;
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  /* A notch and rounded corners need more room. */
+  padding: max(var(--pad), env(safe-area-inset-top))
+    max(var(--pad), env(safe-area-inset-right)) 0
+    max(var(--pad), env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.hud-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: right;
+}
+
+.score {
+  font-size: 40px;
+  line-height: 1;
+}
+
+.score,
+.over-score,
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.fill {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.fill span {
+  width: 18px;
+  height: 20px;
+  background: rgb(244 213 229 / 0.22);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.fill .full {
+  background: var(--pink);
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+#language {
+  padding: 0;
+  font-size: 13px;
+}
+
+.icon-button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button:not(.muted) .sound-off,
+.icon-button.muted .sound-on,
+.icon-button:not(.active) .leave,
+.icon-button.active .enter {
+  display: none;
+}
+
+.clock {
+  position: absolute;
+  inset: calc(78px + env(safe-area-inset-top)) 0 auto;
+  text-align: center;
+  pointer-events: none;
+}
+
+.clock-time {
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.clock.urgent .clock-time {
+  color: var(--pink);
+}
+
+.start {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+  font-size: 14px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+.switch button {
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.switch [aria-pressed="true"] {
+  background: var(--pink);
+  color: var(--field);
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(6 6 6 / 0.86);
+  text-align: center;
+}
+
+.over-cat {
+  width: min(38%, 160px);
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.over-title {
+  font-size: 20px;
+}
+
+.over-score {
+  font-size: 80px;
+  line-height: 1.2;
+}
+
+.record .over-score {
+  color: var(--pink);
+}
+
+.result {
+  width: min(100%, 260px);
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.result div {
+  padding: 6px 0;
+}
+
+.result .missed dd {
+  color: var(--muted);
+}
+
+.again {
+  min-height: 48px;
+  padding: 0 26px;
+  background: var(--pink);
+  color: var(--field);
+}
+
+.over-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.fact {
+  max-width: 320px;
+  margin-top: 18px;
+  color: var(--blush);
+  font-size: 15px;
+  text-wrap: balance;
+}
+
+/* What FTC is, for a child who liked the game. */
+.about-button {
+  margin-top: 8px;
+  padding: 6px 12px;
+  background: var(--pink);
+  color: var(--field);
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.about {
+  width: min(100% - 24px, 440px);
+  max-height: calc(100% - 24px);
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--pink);
+  border-radius: 18px;
+  background: var(--ground);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.about::backdrop {
+  background: rgb(6 6 6 / 0.8);
+}
+
+.about h2 {
+  margin-bottom: 10px;
+  color: var(--pink);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.about ul {
+  margin: 12px 0 14px;
+  padding-left: 20px;
+}
+
+.about li + li {
+  margin-top: 6px;
+}
+
+.about li::marker {
+  color: var(--pink);
+}
+
+.about .again {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.about .small {
+  margin-top: 14px;
+}
+
+.again:hover,
+.about-button:hover {
+  background: var(--blush);
+}
+
+.again.quiet {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.again.quiet:hover {
+  background: #3b3a48;
+}
+
+dl {
+  border-top: 1px solid var(--line);
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+dd {
+  flex-shrink: 0;
+  color: var(--pink);
+}
+
+/* A phone: keep the text and the choice below the ball. */
+@container (max-width: 380px) or (max-height: 680px) {
+  .start {
+    gap: 6px;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+    font-size: 13px;
+  }
+}
+
+/* The question about FTC needs the room of the clock until the first throw. */
+@container (max-width: 340px) {
+  .clock.waiting {
+    display: none;
+  }
+}
+
+/* A small field: a phone on its side, or a very narrow one. */
+@container (max-width: 300px) or (max-height: 480px) {
+  .hud {
+    --pad: 8px;
+  }
+
+  .hud-right {
+    gap: 6px;
+  }
+
+  .score {
+    font-size: 26px;
+  }
+
+  .small {
+    font-size: 11px;
+  }
+
+  .fill span {
+    width: 12px;
+    height: 14px;
+  }
+
+  .buttons {
+    gap: 6px;
+  }
+
+  #language {
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+  }
+
+  .clock {
+    inset: calc(52px + env(safe-area-inset-top)) 0 auto;
+  }
+
+  .clock-time {
+    font-size: 22px;
+  }
+
+  .start {
+    gap: 4px;
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .start .switch button {
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
+  .over {
+    padding: 8px;
+  }
+
+  .over-cat {
+    display: none;
+  }
+
+  .over-title {
+    font-size: 15px;
+  }
+
+  .over-score {
+    font-size: 44px;
+  }
+
+  .result {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .result div {
+    padding: 2px 0;
+  }
+
+  .over-actions {
+    margin-top: 10px;
+  }
+
+  .over-actions .again {
+    min-height: 40px;
+    padding: 0 18px;
+  }
+
+  .fact {
+    display: none;
+  }
+
+  .about-button {
+    margin-top: 4px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
