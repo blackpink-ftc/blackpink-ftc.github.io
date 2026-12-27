@@ -119,12 +119,12 @@ button {
   width: min(80%, 75vh);
 }
 
-/* The team lettering, until the first throw. */
+/* The team logo, until the first throw. */
 .team-name {
   position: absolute;
-  top: calc(var(--top) + 192 * var(--unit));
-  left: calc(var(--left) + 20 * var(--unit));
-  width: calc(288 * var(--unit));
+  top: calc(var(--top) + 162 * var(--unit));
+  left: calc(var(--left) + 140 * var(--unit));
+  width: calc(120 * var(--unit));
   height: auto;
   pointer-events: none;
 }

@@ -131,7 +131,6 @@ function render() {
   byId("join").href = `https://ustem.kz/${site}/competitions/first-robotics`;
   byId("fact").textContent = text(facts[fact]);
   byId("team-name").hidden = started;
-  byId("field-number").hidden = !started;
   byId("restart").hidden = !started || over;
   byId("clock").hidden = !match || over;
   byId("clock").classList.toggle("waiting", !started);
