@@ -2,7 +2,7 @@
 // internet the newest files are used, so an update needs no action.
 // The version is also in the addresses in index.html: raise both with every
 // change, so that a browser never mixes old and new files.
-const VERSION = 13;
+const VERSION = 14;
 const CACHE = `biobuzz-shot-${VERSION}`;
 const FILES = [
   "./",

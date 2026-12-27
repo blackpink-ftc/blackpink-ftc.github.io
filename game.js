@@ -11,6 +11,10 @@ const STEP = 1 / 120;
 // Values from Table 10-2 of the BIOBUZZ Competition Manual.
 const POINTS = { cell: 2, tip: 20, flower: 5 };
 
+// Our own bonus for each bounce off a wall on the way in.
+const RICOCHET = 3;
+const MAX_RICOCHETS = 3;
+
 // The periods of a match in seconds, and how the season manual rewards tips.
 const MATCH = { auto: 30, pause: 8, teleop: 120, finalMinute: 60 };
 const MATCH_LENGTH = MATCH.auto + MATCH.pause + MATCH.teleop;
@@ -71,7 +75,7 @@ function createGame(mode = "endless", random = Math.random) {
         aim: null,
         released: false,
         touched: false,
-        bounced: false,
+        bounces: 0,
         flight: 0,
         score: 0,
         catches: 0,
@@ -211,7 +215,7 @@ function launch(game) {
     game.state = "flying";
     game.released = false;
     game.touched = false;
-    game.bounced = false;
+    game.bounces = 0;
     game.flight = 0;
     return [{ type: "launch" }];
 }
@@ -291,7 +295,8 @@ function capture(game, target) {
 
     const { x, y } = game.ball;
     game.combo = game.touched ? 0 : Math.min(MAX_COMBO, game.combo + 1);
-    let points = POINTS[target.kind] + game.combo + (game.bounced ? 1 : 0);
+    const ricochets = Math.min(MAX_RICOCHETS, game.bounces);
+    let points = POINTS[target.kind] + game.combo + ricochets * RICOCHET;
     let tip = false;
 
     if (target.kind === "cell") {
@@ -336,7 +341,7 @@ function capture(game, target) {
             points,
             kind: target.kind,
             combo: game.combo,
-            bounced: game.bounced,
+            ricochets,
             tip,
         },
     ];
@@ -411,8 +416,8 @@ function stepBall(game) {
     if (ball.x < radius || ball.x > VIEW.width - radius) {
         ball.x = Math.max(radius, Math.min(VIEW.width - radius, ball.x));
         ball.vx *= -0.8;
-        game.bounced = true;
-        events.push({ type: "hit" });
+        game.bounces += 1;
+        events.push({ type: "wall" });
     }
 
     for (const [index, target] of targets.entries()) {

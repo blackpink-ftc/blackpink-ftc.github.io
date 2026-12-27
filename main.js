@@ -227,6 +227,10 @@ function handle(event) {
     playTones([150], 0.06);
     return;
   }
+  if (event.type === "wall") {
+    playTones([520], 0.08);
+    return;
+  }
   if (event.type === "miss") {
     playTones([220, 160], 0.12);
   } else if (event.type === "period") {
@@ -239,7 +243,7 @@ function handle(event) {
     started = true;
     playTones([260], 0.1);
   } else if (event.type === "score") {
-    const { x, y, points, combo, tip } = event;
+    const { x, y, points, combo, tip, ricochets } = event;
     if (combo > 0) scene.bursts.push({ x, y, combo, age: 0 });
     if (tip) {
       addPopup(x, y - 34, "HIVE TIP!", true);
@@ -249,6 +253,11 @@ function handle(event) {
         addPopup(x, y - 28, text("Clean!") + (combo > 1 ? ` ×${combo}` : ""));
       }
       playTones([440 + combo * 70, 660 + combo * 70]);
+    }
+    if (ricochets > 0) {
+      const times = ricochets > 1 ? ` ×${ricochets}` : "";
+      const above = tip ? 68 : combo > 0 ? 56 : 28;
+      addPopup(x, y - above, `${text("Ricochet!")}${times} +${ricochets * RICOCHET}`);
     }
     addPopup(x, y, `+${points}`, tip);
   } else if (event.type === "over") {
