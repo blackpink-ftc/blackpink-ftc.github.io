@@ -2,7 +2,7 @@
 // internet the newest files are used, so an update needs no action.
 // The version is also in the addresses in index.html: raise both with every
 // change, so that a browser never mixes old and new files.
-const VERSION = 12;
+const VERSION = 13;
 const CACHE = `biobuzz-shot-${VERSION}`;
 const FILES = [
   "./",
@@ -14,7 +14,7 @@ const FILES = [
   `main.js?v=${VERSION}`,
   `install.js?v=${VERSION}`,
   "manifest.webmanifest",
-  "icon.svg",
+  `icon.svg?v=${VERSION}`,
   "fonts/montserrat-regular.woff",
   "fonts/montserrat-black-italic.woff",
   "brand/36434.webp",
